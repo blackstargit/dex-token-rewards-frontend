@@ -4,8 +4,10 @@ import {
 	useSDK,
 	useSignMessage,
 } from "@metamask/sdk-react-ui";
+import React, { FC } from "react";
 
-function AppReady() {
+
+const AppReady: FC = () => {
 	const {
 		data: signData,
 		isError: isSignError,
@@ -64,9 +66,9 @@ function AppReady() {
 			</header>
 		</div>
 	);
-}
+};
 
-function App() {
+const App: FC = () => {
 	const { ready } = useSDK();
 
 	if (!ready) {
@@ -74,6 +76,6 @@ function App() {
 	}
 
 	return <AppReady />;
-}
+};
 
 export default App;

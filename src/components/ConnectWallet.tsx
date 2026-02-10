@@ -2,31 +2,38 @@ import { faLongArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useAccount } from "@metamask/sdk-react-ui";
 import React, { useEffect, useRef, useState } from "react";
-import App from "./Metamask";
 import { useNavigate } from "react-router-dom";
+import App from "./Metamask";
 
-export default function ConnectWallet({ isGoBack }) {
+interface ConnectWalletProps {
+	isGoBack: boolean;
+}
+
+export default function ConnectWallet({
+	isGoBack,
+}: ConnectWalletProps): JSX.Element {
 	const [click, setClick] = useState(false);
-	const elementRef = useRef(null);
-	const navigate = useNavigate()
+	const elementRef = useRef<HTMLDivElement>(null);
+	const navigate = useNavigate();
 
-	//add functionality: dynamic address call to get address without clicking
-	let abx= useAccount()
+	// Add functionality: dynamic address call to get address without clicking
+	const abx = useAccount();
 
-	function formatAddress(address) {
-	if (!address || address.length !== 42) return address; // 0x + 40 hex characters
-
-	return `${address.slice(0, 6)}...${address.slice(-4)}`;
+	function formatAddress(
+		address: string | undefined
+	): string | undefined {
+		if (!address || address.length !== 42) return address; // 0x + 40 hex characters
+		return `${address.slice(0, 6)}...${address.slice(-4)}`;
 	}
-	
-	const handleCopyClick = (textToCopy) => {
+
+	const handleCopyClick = (textToCopy: string): void => {
 		navigator.clipboard.writeText(textToCopy);
 	};
 
-	const handleClickOutside = (event) => {
+	const handleClickOutside = (event: MouseEvent): void => {
 		if (
 			elementRef.current &&
-			!elementRef.current.contains(event.target)
+			!elementRef.current.contains(event.target as Node)
 		) {
 			setClick(false);
 		}
@@ -34,7 +41,6 @@ export default function ConnectWallet({ isGoBack }) {
 
 	// Set up event listener when component mounts
 	useEffect(() => {
-
 		document.addEventListener("mousedown", handleClickOutside);
 		return () => {
 			document.removeEventListener(
@@ -48,7 +54,14 @@ export default function ConnectWallet({ isGoBack }) {
 		<div className="flex flex-row justify-between">
 			<div>
 				{isGoBack ? (
-					<button className="p-5 flex flex-row justify-center items-center" onClick={()=>navigate("/")}>
+					<button
+						className="p-5 flex flex-row justify-center items-center"
+						onClick={() =>
+							navigate(
+								"/"
+							)
+						}
+					>
 						<FontAwesomeIcon
 							icon={
 								faLongArrowLeft
@@ -68,12 +81,11 @@ export default function ConnectWallet({ isGoBack }) {
 			</div>
 
 			{abx.address ? (
-				<div className=" p-5">
+				<div className="p-5">
 					<button
 						onClick={() => {
-							// add functionality that tells that copied to clipboard
 							handleCopyClick(
-								abx.address
+								abx.address!
 							);
 							setClick(
 								!click
@@ -82,14 +94,14 @@ export default function ConnectWallet({ isGoBack }) {
 						className="relative inline-flex items-center justify-center p-0.5 mb-2 me-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-pink-500 to-orange-400 group-hover:from-pink-500 group-hover:to-orange-400 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-pink-200 dark:focus:ring-pink-800"
 					>
 						<span className="relative px-5 py-2.5 transition-all ease-in duration-75 text-lg bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-							{
-								formatAddress(abx.address)
-							}
+							{formatAddress(
+								abx.address
+							)}
 						</span>
 					</button>
 				</div>
 			) : (
-				<div className=" p-5">
+				<div className="p-5">
 					<button
 						onClick={() => {
 							setClick(

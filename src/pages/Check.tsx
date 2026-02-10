@@ -1,7 +1,8 @@
-import Index from "../components/Check/index.jsx";
+import Index from "../components/Check";
 import ConnectWallet from "../components/ConnectWallet";
+import React from "react";
 
-export default function Check() {
+export default function Check(): JSX.Element {
 	return (
 		<div className="flex justify-center items-center">
 			<div className="pb-7 max-w-[1000px]">

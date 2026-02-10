@@ -2,24 +2,27 @@ import {
 	faCheck,
 	faCheckDouble,
 	faSpinner,
-	faTimes
+	faTimes,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useAccount } from "@metamask/sdk-react-ui";
-import { useState } from "react";
-import verify from "../../scripts/tweetVerification.js";
-import findUser from "../../scripts/userFind.js";
+import React, { ChangeEvent, FormEvent, useState } from "react";
+import verify from "../../scripts/tweetVerification";
+import findUser from "../../scripts/userFind";
 
-export default function Twitter({ isVerified }) {
+interface TwitterProps {
+	isVerified: (verified: boolean) => void;
+}
+
+export default function Twitter({ isVerified }: TwitterProps): JSX.Element {
 	const apiUrl =
-		import.meta.env.VITE_API_URL ||
+		process.env.VITE_API_URL ||
 		"https://sky-money.onrender.com/";
 
 	const [isFollowing, setIsFollowing] = useState(false);
 	const [isPost, setIsPost] = useState(false);
 	const [url, setUrl] = useState("");
 
-	// is user found is for userFind, isProcessing starts with start of verify process,
 	const [userFound, setUserFound] = useState(0);
 	const [xVerify, setXVerify] = useState(0);
 	const [isProcessing, setIsProcessing] = useState(false);
@@ -31,48 +34,22 @@ Get double rewards for the first month after launch if you're eligible
 @SkyEcosystem`;
 	const postHref = `${twitterUrl}?text=${encodeURIComponent(text)}`;
 
-	// useEffect(() => {
-	// 	const check = async () => {
-	// 		try {
-	// 			const response = await axios.get(
-	// 				`${apiUrl}`
-	// 			);
+	const abx = useAccount();
+	console.log("abx from twitter", abx.address);
 
-	// 			const result = response.data;
-	// 			console.log(
-	// 				"check verification alive",
-	// 				result,
-	// 				response
-	// 			);
-	// 		} catch (err) {
-	// 			console.error(err);
-	// 		}
-	// 	};
-
-	// 	check();
-	// }, [isFollowing]);
-
-	const handleSubmit = (e) => {
-		e.preventDefault(); // Prevents default form behavior
-
+	const handleSubmit = (e: FormEvent<HTMLFormElement>): void => {
+		e.preventDefault();
 		if (isFollowing) handleVerify(url);
-		// Call verify function with the username
 		else console.log("User is not following");
 	};
 
-	const extractUsername = (url) => {
-		// Use a regular expression to match the username in the URL
+	const extractUsername = (url: string): string | null => {
 		const regex = /https:\/\/x\.com\/([^/]+)\/status\/\d+/;
 		const match = url.match(regex);
-
-		// Check if a match was found and return the username
 		return match ? match[1] : null;
 	};
 
-	let abx = useAccount();
-	console.log("abx from twitter", abx.address);
-
-	const handleVerify = async (url) => {
+	const handleVerify = async (url: string): Promise<void> => {
 		console.log("url", url);
 		setIsProcessing(true);
 
@@ -83,60 +60,67 @@ Get double rewards for the first month after launch if you're eligible
 			wallet = "0x";
 		}
 
-		const result = await findUser(username, wallet);
+		const result = await findUser(username || "", wallet);
 		setUserFound(result);
 
 		if (!result) {
 			try {
-				const result = await verify(
+				const verifyResult = await verify(
 					apiUrl,
 					url
-				); // Assuming `verify` is an async function
-				console.log("result", result);
+				);
+				console.log(
+					"verifyResult",
+					verifyResult
+				);
 
-				if (result) {
-					setIsPost(true); // Update state if result is true
-					setXVerify(true);
-					isVerified(true); // Mark as verified
+				if (verifyResult) {
+					setIsPost(true);
+					setXVerify(1); // 1 indicates verification success
+					isVerified(true);
 				} else {
 					console.log(
 						"Verification failed"
 					);
+					setXVerify(-1); // -1 indicates verification failure
 				}
 			} catch (error) {
 				console.error(
 					"Error during verification:",
 					error
 				);
+				setXVerify(-1); // -1 on error
 			}
 		} else {
 			console.log(
-				"User has already redeemed his reward"
+				"User has already redeemed their reward"
 			);
+			setUserFound(-1); // -1 indicates user already found
 		}
+		setIsProcessing(false);
 	};
 
-	const icon = (status) => {
+	const icon = (status: number): JSX.Element => {
 		switch (status) {
 			case 1:
 				return (
 					<FontAwesomeIcon
 						icon={faCheckDouble}
-						className={`text-2xl text-green-500 px-2`}
+						className="text-2xl text-green-500 px-2"
 					/>
 				);
 			case -1:
 				return (
 					<FontAwesomeIcon
 						icon={faTimes}
-						className={`text-2xl text-red-500 px-2`}
+						className="text-2xl text-red-500 px-2"
 					/>
 				);
-			default: // Case 0 or any other unrecognized status
+			default:
 				return (
 					<FontAwesomeIcon
 						icon={faSpinner}
-						className={`animate-spin text-2xl px-2`}
+						className="animate-spin text-2xl px-2"
 					/>
 				);
 		}
@@ -154,7 +138,7 @@ Get double rewards for the first month after launch if you're eligible
 				</h3>
 			</div>
 
-			<ul className=" p-4 ps-6">
+			<ul className="p-4 ps-6">
 				<li className="pb-2 flex flex-row">
 					Follow on X:{" "}
 					<a
@@ -162,11 +146,11 @@ Get double rewards for the first month after launch if you're eligible
 						href="https://x.com/SkyEcoSystem"
 						target="_blank"
 						rel="noopener noreferrer"
-						onClick={() => {
+						onClick={() =>
 							setIsFollowing(
 								true
-							);
-						}}
+							)
+						}
 					>
 						@SkyEcoSystem
 					</a>
@@ -179,7 +163,6 @@ Get double rewards for the first month after launch if you're eligible
 							/>
 						</div>
 					)}
-					{/* check functionality */}
 				</li>
 				<li className="pb-2 flex flex-row">
 					Click Post to share the Promo
@@ -201,7 +184,6 @@ Get double rewards for the first month after launch if you're eligible
 							/>
 						</div>
 					)}
-					{/* check functionality */}
 				</li>
 				<li>
 					Verifying the link to your
@@ -209,26 +191,26 @@ Get double rewards for the first month after launch if you're eligible
 				</li>
 			</ul>
 
-			<div className="flex items-center bg-[#2d2d52] rounded-full p-2">
+			<form
+				onSubmit={handleSubmit}
+				className="flex items-center bg-[#2d2d52] rounded-full p-2"
+			>
 				<input
 					type="text"
 					placeholder="Insert your post link here"
 					className="bg-transparent text-[#d8d8e8] text-base flex-1 outline-none pl-4"
 					value={url}
-					onChange={(e) =>
-						setUrl(
-							e.target
-								.value
-						)
-					} // Update state with input value
+					onChange={(
+						e: ChangeEvent<HTMLInputElement>
+					) => setUrl(e.target.value)}
 				/>
 				<button
+					type="submit"
 					className="bg-[#6a4bc2] text-white rounded-full px-5 py-2 hover:bg-[#5a3ba2]"
-					onClick={handleSubmit}
 				>
 					Verify
 				</button>
-			</div>
+			</form>
 
 			{isProcessing && (
 				<div>
@@ -246,7 +228,6 @@ Get double rewards for the first month after launch if you're eligible
 
 					<div className="pt-2 ps-3 flex items-center">
 						{icon(xVerify)}
-
 						<label>
 							Verifying
 							twitter

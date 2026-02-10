@@ -1,7 +1,8 @@
 import { BrowserRouter } from "react-router-dom";
-import Routing from "./pages/index";
+import Routing from "./pages";
+import React from "react";
 
-function App() {
+function App(): JSX.Element {
 	return (
 		<BrowserRouter>
 			<Routing />

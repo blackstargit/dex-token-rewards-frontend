@@ -1,14 +1,14 @@
 import axios from "axios";
 
-const handleSendEth = async (apiUrl, recipient, amount) => {
+const handleSendEth = async (
+	apiUrl: string,
+	recipient: string,
+	amount: number
+): Promise<string | null> => {
 	try {
-		// Make a POST request to the backend to initiate the transaction
 		const response = await axios.post(
 			`${apiUrl}/send-eth`,
-			{
-				recipient,
-				amount,
-			},
+			{ recipient, amount },
 			{
 				headers: {
 					"Content-Type":
@@ -20,8 +20,10 @@ const handleSendEth = async (apiUrl, recipient, amount) => {
 			"Transaction hash:",
 			response.data.transactionHash
 		);
+		return response.data.transactionHash; // Return the transaction hash
 	} catch (error) {
 		console.error("Error sending ETH:", error);
+		return null; // Return null in case of error
 	}
 };
 

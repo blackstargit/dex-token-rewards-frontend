@@ -1,10 +1,11 @@
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import ConnectWallet from "../components/ConnectWallet";
 
-export default function Home() {
+export default function Home(): JSX.Element {
 	const navigate = useNavigate();
 
-	const handleClick = () => {
+	const handleClick = (): void => {
 		navigate("/Check");
 	};
 
@@ -39,7 +40,6 @@ export default function Home() {
 				<h2>Break Free From Limitations</h2>
 			</div> */}
 
-				<div></div>
 			</div>
 		</div>
 	);

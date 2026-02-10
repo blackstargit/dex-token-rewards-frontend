@@ -1,33 +1,35 @@
 import { useAccount } from "@metamask/sdk-react-ui";
-import { useEffect, useRef, useState } from "react";
-import findUser from "../../scripts/userFind.js";
+import React, { useEffect, useRef, useState } from "react";
+import findUser from "../../scripts/userFind";
 import App from "../Metamask";
 
-export default function Connect({ isVerified }) {
+interface ConnectProps {
+	isVerified: boolean;
+}
+
+export default function Connect({ isVerified }: ConnectProps): JSX.Element {
 	const [click, setClick] = useState(false);
 	const [processing, setProcessing] = useState(true);
 	const [problem, setProblem] = useState(false);
+	const elementRef = useRef<HTMLDivElement>(null);
+	const abx = useAccount();
 
-	const elementRef = useRef(null);
-	let abx = useAccount();
-	// console.log("abx", abx.address);
-
-	const handleClickOutside = (event) => {
+	const handleClickOutside = (event: MouseEvent): void => {
 		if (
 			elementRef.current &&
-			!elementRef.current.contains(event.target)
+			!elementRef.current.contains(event.target as Node)
 		) {
 			setClick(false);
 		}
 	};
 
-	const handleClick = async () => {
+	const handleClick = async (): Promise<void> => {
 		console.log("handleClick abx", abx.address);
 
 		const userFound = await findUser("", `${abx.address}`);
 		if (userFound) {
 			console.log("work", problem);
-			setProblem(true)
+			setProblem(true);
 			setTimeout(() => {
 				setProblem(false);
 			}, 3000);
@@ -37,10 +39,9 @@ export default function Connect({ isVerified }) {
 
 		// const response = await handleSendEth(abx.address, 0.01);
 		setProcessing(false);
-		console.log("response", response);
+		console.log("response");
 	};
 
-	// Set up event listener when component mounts
 	useEffect(() => {
 		document.addEventListener("mousedown", handleClickOutside);
 
@@ -58,8 +59,7 @@ export default function Connect({ isVerified }) {
 				isVerified
 					? "bg-[#5a3ba2]"
 					: "bg-[#403368]"
-			}
-            m-2 p-3 text-white rounded-lg`}
+			} m-2 p-3 text-white rounded-lg`}
 		>
 			<div className="flex flex-row items-center gap-3 font-semibold pb-3">
 				<div className="rounded-full bg-[#2d2d52] px-[1.125rem] py-2.5">
@@ -96,7 +96,6 @@ export default function Connect({ isVerified }) {
 						className="bg-[#F6F5F2] shadow-2xl rounded-lg absolute top-[40vh] left-[20vw] w-[60vw] h-[50vh] flex flex-col justify-center items-center"
 					>
 						<App />
-
 						{abx.address &&
 							click && (
 								<button
@@ -120,7 +119,7 @@ export default function Connect({ isVerified }) {
 			)}
 
 			{problem && (
-				<div className="absolute bottom-[0px] right-[10px] bg-red-800 max-w-50 rounded-md px-4 py-5 ">
+				<div className="absolute bottom-[0px] right-[10px] bg-red-800 max-w-50 rounded-md px-4 py-5">
 					<label>
 						You have already
 						redeemed your reward
